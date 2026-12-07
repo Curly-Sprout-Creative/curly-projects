@@ -59,6 +59,52 @@
 	height: auto;
 }
 
+/* Single project page: the visitor drives the pan (preview-interactive.js). */
+.csc-preview--interactive {
+	cursor: grab;
+	touch-action: pan-y;
+}
+
+.csc-preview--interactive.is-dragging {
+	cursor: grabbing;
+}
+
+.csc-preview--interactive:focus-visible {
+	outline: 3px solid var(--csc-preview-frame, var(--color-light, #fff));
+	outline-offset: 4px;
+}
+
+.csc-preview--interactive.is-dragging img {
+	user-select: none;
+	-webkit-user-drag: none;
+}
+
+/* Previous / next project links ([project_nav]). */
+.csc-project-nav {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1rem 2rem;
+	justify-content: space-between;
+}
+
+.csc-project-nav__link {
+	display: inline-flex;
+	flex-direction: column;
+	gap: 0.15em;
+	text-decoration: none;
+}
+
+.csc-project-nav__label {
+	font-size: 0.8125rem;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+.csc-project-nav__link--next {
+	margin-left: auto;
+	text-align: right;
+}
+
 @media (max-width: 767px) {
 	.csc-preview {
 		border-radius: 12px;

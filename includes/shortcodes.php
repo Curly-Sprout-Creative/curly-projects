@@ -14,6 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 add_shortcode( 'project_links', 'curly_projects_links_shortcode' );
 add_shortcode( 'project_services', 'curly_projects_services_shortcode' );
+add_shortcode( 'project_nav', 'curly_projects_nav_shortcode' );
 
 /**
  * Resolve the post id a shortcode should read from.
@@ -190,5 +191,125 @@ function curly_projects_services_shortcode( $atts ) {
 		'<span class="%s">%s</span>',
 		esc_attr( $atts['class'] ),
 		implode( esc_html( $atts['sep'] ), $names )
+	);
+}
+
+/**
+ * Return every published project id, in portfolio order.
+ *
+ * Uses the same `menu_order` ordering Post Types Order writes (title breaks
+ * ties) rather than post dates, so prev/next matches the Projects page.
+ *
+ * @return int[]
+ */
+function curly_projects_ordered_ids() {
+	return array_map(
+		'intval',
+		get_posts(
+			array(
+				'post_type'              => 'projects',
+				'post_status'            => 'publish',
+				'posts_per_page'         => -1,
+				'fields'                 => 'ids',
+				'orderby'                => array(
+					'menu_order' => 'ASC',
+					'title'      => 'ASC',
+				),
+				'no_found_rows'          => true,
+				'update_post_meta_cache' => false,
+				'update_post_term_cache' => false,
+			)
+		)
+	);
+}
+
+/**
+ * [project_nav] — previous / next project links.
+ *
+ * Attributes:
+ *   id    Post id (defaults to the current post).
+ *   wrap  `1` to wrap around from the last project to the first and back.
+ *         Default `1`.
+ *   class Wrapper class. Default `csc-project-nav`.
+ *
+ * @param array $atts Shortcode attributes.
+ * @return string
+ */
+function curly_projects_nav_shortcode( $atts ) {
+	$atts = shortcode_atts(
+		array(
+			'id'    => 0,
+			'wrap'  => 1,
+			'class' => 'csc-project-nav',
+		),
+		$atts,
+		'project_nav'
+	);
+
+	$post_id = curly_projects_shortcode_post_id( $atts );
+	if ( ! $post_id ) {
+		return '';
+	}
+
+	$ids = curly_projects_ordered_ids();
+	$count = count( $ids );
+	$index = array_search( (int) $post_id, $ids, true );
+
+	if ( 0 === $count || false === $index ) {
+		return '';
+	}
+
+	$wrap = (bool) $atts['wrap'];
+	$prev = $index - 1;
+	$next = $index + 1;
+
+	if ( $prev < 0 ) {
+		$prev = $wrap ? $count - 1 : null;
+	}
+	if ( $next >= $count ) {
+		$next = $wrap ? 0 : null;
+	}
+
+	$items = array(
+		'prev' => array(
+			'id'    => $prev,
+			'label' => 'Previous project',
+			'class' => 'csc-project-nav__link csc-project-nav__link--prev',
+		),
+		'next' => array(
+			'id'    => $next,
+			'label' => 'Next project',
+			'class' => 'csc-project-nav__link csc-project-nav__link--next',
+		),
+	);
+
+	$out = '';
+	foreach ( $items as $key => $item ) {
+		if ( null === $item['id'] || $item['id'] === (int) $post_id ) {
+			continue;
+		}
+
+		$target_id = $ids[ $item['id'] ];
+		$arrow     = 'prev' === $key ? '&larr;' : '&rarr;';
+
+		$out .= sprintf(
+			'<a class="%1$s" href="%2$s" rel="%3$s">%4$s<span class="csc-project-nav__label">%5$s</span><span class="csc-project-nav__title">%6$s</span></a>',
+			esc_attr( $item['class'] ),
+			esc_url( get_permalink( $target_id ) ),
+			'prev' === $key ? 'prev' : 'next',
+			'<span class="csc-project-nav__arrow" aria-hidden="true">' . $arrow . '</span>',
+			esc_html( $item['label'] ),
+			esc_html( get_the_title( $target_id ) )
+		);
+	}
+
+	if ( '' === $out ) {
+		return '';
+	}
+
+	return sprintf(
+		'<nav class="%1$s" aria-label="Project navigation">%2$s</nav>',
+		esc_attr( $atts['class'] ),
+		$out
 	);
 }

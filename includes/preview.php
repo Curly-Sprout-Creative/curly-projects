@@ -416,9 +416,10 @@ add_shortcode( 'project_preview', 'curly_projects_preview_shortcode' );
 function curly_projects_preview_shortcode( $atts = array() ) {
 	$atts = shortcode_atts(
 		array(
-			'id'       => 0,
-			'ratio'    => '',
-			'featured' => 'yes',
+			'id'          => 0,
+			'ratio'       => '',
+			'featured'    => 'yes',
+			'interactive' => 'no',
 		),
 		$atts,
 		'project_preview'
@@ -477,7 +478,30 @@ function curly_projects_render_preview( $post_id, $atts = array() ) {
 
 	$title = get_the_title( $post_id );
 
-	$html  = '<div class="csc-preview"' . ( $style ? ' style="' . esc_attr( $style ) . '"' : '' ) . '>';
+	$interactive = ! empty( $atts['interactive'] ) && in_array( strtolower( (string) $atts['interactive'] ), array( '1', 'yes', 'true', 'on' ), true );
+
+	$classes = 'csc-preview';
+	if ( $interactive ) {
+		$classes .= ' csc-preview--interactive';
+
+		// The pointer behaviour lives in its own file so the cards keep the
+		// lighter scroll-pan script.
+		wp_enqueue_script(
+			'curly-projects-preview-interactive',
+			CURLY_PROJECTS_URL . 'assets/js/preview-interactive.js',
+			array( 'curly-projects-preview' ),
+			CURLY_PROJECTS_VERSION,
+			true
+		);
+	}
+
+	$html  = '<div class="' . esc_attr( $classes ) . '"' . ( $style ? ' style="' . esc_attr( $style ) . '"' : '' );
+	if ( $interactive ) {
+		$html .= ' tabindex="0" role="group" aria-label="' . esc_attr(
+			sprintf( '%s screenshots — scroll the wheel or drag to explore the page', $title )
+		) . '"';
+	}
+	$html .= '>';
 	$html .= '<div class="csc-preview__shot csc-preview__shot--desktop"><div class="csc-preview__pan">';
 	$html .= sprintf(
 		'<img src="%1$s" alt="%2$s" loading="lazy" decoding="async" />',

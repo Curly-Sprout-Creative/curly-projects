@@ -25,8 +25,12 @@
 		minRange: 0.08 // never divide by less than this (very short pages)
 	};
 
+	// Interactive previews (the single project page) are driven by the pointer,
+	// not by the page scroll — see preview-interactive.js.
 	var cards = Array.prototype.slice.call(
-		document.querySelectorAll( '.csc-preview:not(.csc-preview--fallback)' )
+		document.querySelectorAll(
+			'.csc-preview:not(.csc-preview--fallback):not(.csc-preview--interactive)'
+		)
 	);
 	if ( ! cards.length ) {
 		return;
