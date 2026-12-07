@@ -420,6 +420,8 @@ function curly_projects_preview_shortcode( $atts = array() ) {
 			'ratio'       => '',
 			'featured'    => 'yes',
 			'interactive' => 'no',
+			'link'        => 'no',
+			'link_class'  => 'csc-preview-link',
 		),
 		$atts,
 		'project_preview'
@@ -455,10 +457,14 @@ function curly_projects_render_preview( $post_id, $atts = array() ) {
 		if ( ! $url ) {
 			return '';
 		}
-		return sprintf(
-			'<div class="csc-preview csc-preview--fallback"><img class="csc-preview__fallback" src="%1$s" alt="%2$s" loading="lazy" /></div>',
-			esc_url( $url ),
-			esc_attr( get_the_title( $post_id ) )
+		return curly_projects_maybe_link_preview(
+			sprintf(
+				'<div class="csc-preview csc-preview--fallback"><img class="csc-preview__fallback" src="%1$s" alt="%2$s" loading="lazy" /></div>',
+				esc_url( $url ),
+				esc_attr( get_the_title( $post_id ) )
+			),
+			$post_id,
+			$atts
 		);
 	}
 
@@ -522,5 +528,31 @@ function curly_projects_render_preview( $post_id, $atts = array() ) {
 
 	$html .= '</div>';
 
-	return $html;
+	return curly_projects_maybe_link_preview( $html, $post_id, $atts );
+}
+
+/**
+ * Wrap the mockup in a link to the project page when asked to.
+ *
+ * The cards pass link="yes" so the whole device preview opens the project;
+ * the single project page leaves it off so the preview stays draggable.
+ *
+ * @param string $html    Preview markup.
+ * @param int    $post_id Project id.
+ * @param array  $atts    Shortcode attributes.
+ * @return string
+ */
+function curly_projects_maybe_link_preview( $html, $post_id, $atts ) {
+	$link = isset( $atts['link'] ) ? strtolower( (string) $atts['link'] ) : 'no';
+	if ( ! in_array( $link, array( '1', 'yes', 'true', 'on' ), true ) ) {
+		return $html;
+	}
+
+	return sprintf(
+		'<a class="%1$s" href="%2$s" aria-label="%3$s">%4$s</a>',
+		esc_attr( ! empty( $atts['link_class'] ) ? $atts['link_class'] : 'csc-preview-link' ),
+		esc_url( get_permalink( $post_id ) ),
+		esc_attr( sprintf( 'View the %s project', get_the_title( $post_id ) ) ),
+		$html
+	);
 }
