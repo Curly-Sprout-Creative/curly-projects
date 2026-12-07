@@ -101,6 +101,41 @@ Renders terms joined by a separator (the "Copywriting • Website" label).
   `[project_links]`.
 - **Archive** — `/projects/` is the CPT archive. Assign the O6 template to it
   (or render the same card in a `PostsList`).
+- **Single project** — the **Single Project** template (`template_type:
+  projects`) renders `[project_preview interactive="yes"]` full width, the
+  title, `[project_services]`, the excerpt and `[project_links]`, with
+  `[project_nav]` at the foot. The card's title and mockup link to it.
+
+## Interactive preview (1.3.0)
+
+`[project_preview interactive="yes"]` renders the same two-screen mockup but
+hands the pan to the visitor instead of the page scroll: the wheel scrolls the
+captures inside the frames, click-drag grabs them, and the arrow keys work once
+the preview has focus. Both frames share one progress value, so the browser and
+the phone move together. `assets/js/preview.js` skips interactive previews;
+`assets/js/preview-interactive.js` drives them. Touch is deliberately left to
+the page (dragging a finger would fight the vertical scroll).
+
+### `[project_nav]`
+
+Previous / next project links for the foot of a project page, ordered by
+`menu_order` (the portfolio order Post Types Officer stores) with the title as a
+tiebreak — the same sequence as the Projects page, not post-date order.
+
+```
+[project_nav]
+[project_nav wrap="0"]
+```
+
+| Attribute | Default | Notes |
+|---|---|---|
+| `id` | current post | |
+| `wrap` | `1` | Wrap from the last project to the first and back. |
+| `class` | `csc-project-nav` | `nav` wrapper class. |
+
+Markup: `nav.csc-project-nav > a.csc-project-nav__link--prev|--next`, each with
+`__dir` (arrow + `__label`) and `__title`.
+
 
 ## Development
 

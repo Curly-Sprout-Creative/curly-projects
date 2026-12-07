@@ -293,11 +293,11 @@ function curly_projects_nav_shortcode( $atts ) {
 		$arrow     = 'prev' === $key ? '&larr;' : '&rarr;';
 
 		$out .= sprintf(
-			'<a class="%1$s" href="%2$s" rel="%3$s">%4$s<span class="csc-project-nav__label">%5$s</span><span class="csc-project-nav__title">%6$s</span></a>',
+			'<a class="%1$s" href="%2$s" rel="%3$s"><span class="csc-project-nav__dir"><span class="csc-project-nav__arrow" aria-hidden="true">%4$s</span><span class="csc-project-nav__label">%5$s</span></span><span class="csc-project-nav__title">%6$s</span></a>',
 			esc_attr( $item['class'] ),
 			esc_url( get_permalink( $target_id ) ),
 			'prev' === $key ? 'prev' : 'next',
-			'<span class="csc-project-nav__arrow" aria-hidden="true">' . $arrow . '</span>',
+			$arrow,
 			esc_html( $item['label'] ),
 			esc_html( get_the_title( $target_id ) )
 		);
