@@ -420,6 +420,7 @@ function curly_projects_preview_shortcode( $atts = array() ) {
 			'ratio'       => '',
 			'featured'    => 'yes',
 			'interactive' => 'no',
+			'hint'        => 'Scroll to explore',
 			'link'        => 'no',
 			'link_class'  => 'csc-preview-link',
 		),
@@ -506,6 +507,11 @@ function curly_projects_render_preview( $post_id, $atts = array() ) {
 		$html .= ' tabindex="0" role="group" aria-label="' . esc_attr(
 			sprintf( '%s screenshots — scroll the wheel or drag to explore the page', $title )
 		) . '"';
+
+		// Cursor-following hint, drawn by preview-interactive.js.
+		if ( ! empty( $atts['hint'] ) ) {
+			$html .= ' data-csc-hint="' . esc_attr( $atts['hint'] ) . '"';
+		}
 	}
 	$html .= '>';
 	$html .= '<div class="csc-preview__shot csc-preview__shot--desktop"><div class="csc-preview__pan">';

@@ -17,7 +17,9 @@
 	var CFG = {
 		easing: 0.18, // 0..1 — how hard the screens chase the pointer
 		dragThreshold: 4, // px of movement before a drag swallows the click
-		wheelFactor: 1 // multiplier on the wheel delta
+		wheelFactor: 1, // multiplier on the wheel delta
+		hintOffset: 18, // px between the cursor and the hint bubble
+		hintTimeout: 3500 // ms the hint stays up on a still hover
 	};
 
 	var previews = Array.prototype.slice.call(
@@ -60,7 +62,10 @@
 			moved: 0,
 			startY: 0,
 			startX: 0,
-			startOffset: 0
+			startOffset: 0,
+			hint: null,
+			hintTimer: null,
+			hintSpent: false // after the first scroll/drag the hint stops coming back
 		};
 	}
 
@@ -149,6 +154,7 @@
 		}
 
 		event.preventDefault();
+		spendHint( inst );
 		setTarget( inst, inst.target + delta / inst.dragTravel );
 	}
 
@@ -190,6 +196,7 @@
 		}
 
 		event.preventDefault();
+		spendHint( inst );
 		setTarget( inst, ( inst.startOffset - dy ) / inst.dragTravel );
 	}
 
@@ -235,8 +242,71 @@
 		setTarget( inst, inst.target + step );
 	}
 
+	function createHint( inst ) {
+		var text = inst.preview.getAttribute( 'data-csc-hint' );
+
+		if ( ! text ) {
+			return;
+		}
+
+		var hint = document.createElement( 'div' );
+		hint.className = 'csc-preview__hint';
+		hint.setAttribute( 'aria-hidden', 'true' );
+		hint.textContent = text;
+		inst.preview.appendChild( hint );
+		inst.hint = hint;
+	}
+
+	function moveHint( inst, event ) {
+		if ( ! inst.hint || inst.hintSpent ) {
+			return;
+		}
+
+		var rect = inst.preview.getBoundingClientRect();
+		var x = event.clientX - rect.left + CFG.hintOffset;
+		var y = event.clientY - rect.top + CFG.hintOffset;
+
+		// Flip to the other side of the cursor near the right/bottom edges.
+		if ( x + inst.hint.offsetWidth > rect.width - 8 ) {
+			x = event.clientX - rect.left - inst.hint.offsetWidth - CFG.hintOffset;
+		}
+		if ( y + inst.hint.offsetHeight > rect.height - 8 ) {
+			y = event.clientY - rect.top - inst.hint.offsetHeight - CFG.hintOffset;
+		}
+
+		inst.hint.style.transform = 'translate3d(' + Math.max( 8, x ) + 'px,' + Math.max( 8, y ) + 'px,0)';
+	}
+
+	function showHint( inst ) {
+		if ( ! inst.hint || inst.hintSpent ) {
+			return;
+		}
+
+		inst.hint.classList.add( 'is-visible' );
+		window.clearTimeout( inst.hintTimer );
+		inst.hintTimer = window.setTimeout( function () {
+			hideHint( inst );
+		}, CFG.hintTimeout );
+	}
+
+	function hideHint( inst ) {
+		if ( ! inst.hint ) {
+			return;
+		}
+
+		inst.hint.classList.remove( 'is-visible' );
+		window.clearTimeout( inst.hintTimer );
+	}
+
+	function spendHint( inst ) {
+		inst.hintSpent = true;
+		hideHint( inst );
+	}
+
 	function bind( inst ) {
 		var preview = inst.preview;
+
+		createHint( inst );
 
 		preview.addEventListener( 'wheel', function ( event ) {
 			onWheel( inst, event );
@@ -263,6 +333,29 @@
 		preview.addEventListener( 'dragstart', function ( event ) {
 			event.preventDefault();
 		} );
+
+		if ( inst.hint ) {
+			preview.addEventListener( 'pointerenter', function ( event ) {
+				if ( event.pointerType !== 'touch' ) {
+					showHint( inst );
+				}
+			} );
+			preview.addEventListener( 'pointermove', function ( event ) {
+				moveHint( inst, event );
+			} );
+			preview.addEventListener( 'pointerleave', function () {
+				hideHint( inst );
+			} );
+			preview.addEventListener( 'focus', function () {
+				// Keyboard focus has no cursor: park the hint in the middle.
+				inst.hint.style.transform = 'translate3d(50%,24px,0)';
+				inst.hint.style.left = '0';
+				showHint( inst );
+			} );
+			preview.addEventListener( 'blur', function () {
+				hideHint( inst );
+			} );
+		}
 
 		inst.items.forEach( function ( item ) {
 			item.img.addEventListener( 'load', function () {

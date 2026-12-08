@@ -116,6 +116,10 @@ the phone move together. `assets/js/preview.js` skips interactive previews;
 `assets/js/preview-interactive.js` drives them. Touch is deliberately left to
 the page (dragging a finger would fight the vertical scroll).
 
+A hint bubble ("Scroll to explore") follows the cursor inside the preview and
+disappears for good once the visitor scrolls or drags. Set the wording with
+`hint="…"`, or `hint=""` to turn it off. It never shows on touch devices.
+
 ### `[project_nav]`
 
 Previous / next project links for the foot of a project page, ordered by

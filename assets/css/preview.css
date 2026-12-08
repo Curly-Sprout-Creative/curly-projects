@@ -79,6 +79,32 @@
 	-webkit-user-drag: none;
 }
 
+/* Cursor-following "scroll to explore" hint (public preview-interactive.js). */
+.csc-preview__hint {
+	position: absolute;
+	top: 0;
+	left: 0;
+	z-index: 5;
+	padding: 0.4em 0.75em;
+	border-radius: 999px;
+	background: rgba(255, 255, 255, 0.95);
+	color: var(--csc-preview-bg, #2a715e);
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.2;
+	letter-spacing: 0.01em;
+	white-space: nowrap;
+	pointer-events: none;
+	opacity: 0;
+	transition: opacity 0.2s ease;
+	box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+	will-change: transform;
+}
+
+.csc-preview__hint.is-visible {
+	opacity: 1;
+}
+
 /* Card: the whole mockup opens the project page ([project_preview link="yes"]). */
 .csc-preview-link {
 	display: block;
